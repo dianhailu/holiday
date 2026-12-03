@@ -1,0 +1,66 @@
+name: Holiday reminders healthcheck
+
+# 1) Detect/re-enable holiday workflows disabled by GitHub inactivity
+# 2) Commit status/keepalive so the repo 60-day inactivity timer resets
+on:
+  schedule:
+    # Daily ~08:20 Asia/Jakarta (UTC 01:20)
+    - cron: "20 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check and re-enable holiday workflows
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          ALERT_ON_ISSUE: "true"
+        run: python3 scripts/holiday_healthcheck.py
+
+      - name: Keepalive commit
+        if: always()
+        run: |
+          set -e
+          git config user.name "holiday-healthcheck"
+          git config user.email "holiday-healthcheck[bot]@users.noreply.github.com"
+
+          python3 <<'PY'
+          import json
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+
+          path = Path("data/healthcheck-status.json")
+          data = json.loads(path.read_text()) if path.exists() else {}
+          now = datetime.now(timezone(timedelta(hours=7)))
+          data.setdefault("checked_at", now.isoformat())
+          # Force a weekly bump every Monday (UTC) even if checks are unchanged.
+          if now.astimezone(timezone.utc).isoweekday() == 1:
+              data["keepalive_at"] = now.isoformat()
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("status ready:", path)
+          PY
+
+          git add data/healthcheck-status.json
+          if git diff --cached --quiet; then
+            echo "No keepalive changes."
+            exit 0
+          fi
+          git commit -m "chore: holiday healthcheck keepalive"
+          git push
