@@ -1,9 +1,8 @@
 name: Thailand holiday Feishu reminders
 
 on:
-  schedule:
-    # 08:00 Asia/Bangkok (ICT, UTC+7) == 01:00 UTC
-    - cron: "0 1 * * *"
+  # GitHub schedule is often hours late. Morning send is triggered by
+  # cron-job.org (free) via workflow_dispatch at 08:00 Asia/Bangkok.
   workflow_dispatch:
     inputs:
       today:
