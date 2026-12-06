@@ -31,6 +31,8 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           ALERT_ON_ISSUE: "true"
+          # Fine-grained PAT used by cron-job.org; update after rotating.
+          CRON_GITHUB_PAT_EXPIRES: "2027-12-04"
         run: python3 scripts/holiday_healthcheck.py
 
       - name: Keepalive commit
