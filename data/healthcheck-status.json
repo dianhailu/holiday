@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-06T15:52:57.425518+07:00",
+  "checked_at": "2026-12-07T16:51:25.161524+07:00",
   "repository": "dianhailu/holiday",
   "ok": [
     "Holiday reminders healthcheck",
@@ -7,5 +7,8 @@
     "Thailand holiday Feishu reminders"
   ],
   "fixed": [],
-  "problems": []
+  "problems": [],
+  "cron_github_pat_expires": "2027-12-04",
+  "cron_github_pat_days_left": 362,
+  "keepalive_at": "2026-12-07T16:51:26.158016+07:00"
 }
