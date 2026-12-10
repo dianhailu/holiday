@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09T19:48:38.344425+07:00",
+  "checked_at": "2026-12-10T22:24:46.075139+07:00",
   "repository": "dianhailu/holiday",
   "ok": [
     "Holiday reminders healthcheck",
@@ -9,5 +9,5 @@
   "fixed": [],
   "problems": [],
   "cron_github_pat_expires": "2027-12-04",
-  "cron_github_pat_days_left": 360
+  "cron_github_pat_days_left": 359
 }
