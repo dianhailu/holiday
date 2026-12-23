@@ -36,6 +36,8 @@ jobs:
         env:
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          # Feishu user_id(s) to @ on finance bank-closure messages (comma separated)
+          FINANCE_AT_USER_IDS: ${{ secrets.FINANCE_AT_USER_IDS }}
           # workflow_dispatch inputs are empty on schedule runs
           INCLUDE_JOINT_LEAVE: ${{ github.event.inputs.include_joint_leave || 'false' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}

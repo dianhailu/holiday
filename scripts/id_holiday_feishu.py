@@ -5,9 +5,10 @@ Audience: China-based teammates monitoring Indonesia business and data.
 Reminder offsets (relative to holiday date):
   +30, +7, +3, +1, 0 (today), -1 (day after holiday).
 
-Finance (cuti bersama): government offices and banks close on joint leave days.
-Joint leave days are merged with adjacent national holidays and weekends into one
-bank-closure block. Finance gets three messages per block: 7 days before the last
+Finance (bank closures): government offices and banks close on national holidays and
+joint leave days (cuti bersama). Each weekday holiday is merged with adjacent
+holidays and weekends into one bank-closure block; finance is @mentioned via
+FINANCE_AT_USER_IDS (comma separated Feishu user_id / open_id). Finance gets three messages per block: 7 days before the last
 bank working day, on the last bank working day, and on the first day banks reopen.
 
 Timezone: Asia/Jakarta (WIB). Default schedule: 08:00 WIB via cron.
@@ -78,7 +79,7 @@ class ClosureBlock:
     end: date
     last_work_day: date
     resume_day: date
-    joint_leaves: tuple[Holiday, ...]
+    holidays: tuple[Holiday, ...]
 
     @property
     def days(self) -> int:
@@ -134,7 +135,12 @@ def load_holidays_for_years(years: set[int], include_joint_leave: bool) -> list[
 
 
 def build_closure_blocks(holidays: list[Holiday]) -> list[ClosureBlock]:
-    """Merge each joint leave day with adjacent holidays/weekends into a bank-closure block."""
+    """Merge each weekday holiday (national or joint leave) with adjacent
+    holidays/weekends into a bank-closure block.
+
+    Holidays that fall on a weekend are not triggers on their own, since banks are
+    already closed; they only extend a block when adjacent to a weekday holiday.
+    """
     by_date = {h.date: h for h in holidays}
 
     def closed(d: date) -> bool:
@@ -142,8 +148,8 @@ def build_closure_blocks(holidays: list[Holiday]) -> list[ClosureBlock]:
 
     blocks: list[ClosureBlock] = []
     covered: set[date] = set()
-    joint_leaves = sorted((h for h in holidays if h.type == "joint_leave"), key=lambda h: h.date)
-    for joint in joint_leaves:
+    triggers = sorted((h for h in holidays if h.date.weekday() < 5), key=lambda h: h.date)
+    for joint in triggers:
         if joint.date in covered:
             continue
         start = joint.date
@@ -156,10 +162,8 @@ def build_closure_blocks(holidays: list[Holiday]) -> list[ClosureBlock]:
         resume_day = end + timedelta(days=1)
         span = [start + timedelta(days=i) for i in range((end - start).days + 1)]
         covered.update(span)
-        joints = tuple(
-            by_date[d] for d in span if d in by_date and by_date[d].type == "joint_leave"
-        )
-        blocks.append(ClosureBlock(start, end, last_work_day, resume_day, joints))
+        in_block = tuple(by_date[d] for d in span if d in by_date)
+        blocks.append(ClosureBlock(start, end, last_work_day, resume_day, in_block))
     return blocks
 
 
@@ -184,26 +188,31 @@ def short_id_date(d: date) -> str:
     return f"{d.day} {months[d.month - 1]}"
 
 
-def build_finance_message(stage: str, block: ClosureBlock) -> str:
+def parse_mention_ids(raw: str) -> list[str]:
+    return [p.strip() for p in raw.replace("，", ",").replace(";", ",").split(",") if p.strip()]
+
+
+def build_finance_message(stage: str, block: ClosureBlock, mention_ids: list[str] | None = None) -> str:
     meta = FINANCE_STAGE_META[stage]
     header = f"🇮🇩 {meta['zh_title']} / {meta['id_title']}"
+    mention_line = " ".join(f'<at user_id="{uid}">财务</at>' for uid in (mention_ids or []))
     span_zh = f"{block.start.isoformat()} ~ {block.end.isoformat()}"
     span_id = f"{short_id_date(block.start)}–{short_id_date(block.end)}"
     resume = block.resume_day
 
     if stage == "h7":
         names: dict[tuple[str, str], list[str]] = {}
-        for h in block.joint_leaves:
+        for h in block.holidays:
             names.setdefault((h.name_zh, h.name_id), []).append(h.date.strftime("%m-%d"))
         joint_line = "；".join(
             f"{'、'.join(dates)}（{zh} / {idn}）" for (zh, idn), dates in names.items()
         )
         zh = (
-            "共同假期期间印尼政府机构和银行放假，银行柜台和部分跨行转账可能暂停或延迟到账。"
+            "假期期间印尼政府机构和银行放假，银行柜台和部分跨行转账可能暂停或延迟到账。"
             "请财务提前安排资金调拨、放款备付金和大额转账，并和支付通道确认假期期间的处理安排。"
         )
         idn = (
-            "Selama cuti bersama, kantor pemerintah dan bank libur; layanan bank dan sebagian "
+            "Selama libur, kantor pemerintah dan bank tutup; layanan bank dan sebagian "
             "transfer antarbank dapat berhenti atau tertunda. Mohon tim keuangan siapkan transfer "
             "dana, saldo pencairan, dan transfer besar lebih awal, serta konfirmasi jadwal libur "
             "dengan payment channel."
@@ -212,7 +221,7 @@ def build_finance_message(stage: str, block: ClosureBlock) -> str:
             header,
             "",
             f"停工时间：{fmt_day(block.start)} ~ {fmt_day(block.end)}，共 {block.days} 天",
-            f"共同假期：{joint_line}",
+            f"假期：{joint_line}",
             f"最后银行工作日：{fmt_day(block.last_work_day)}｜复工：{fmt_day(resume)}",
         ]
     elif stage == "last":
@@ -240,6 +249,8 @@ def build_finance_message(stage: str, block: ClosureBlock) -> str:
     else:
         raise ValueError(f"unsupported finance stage: {stage}")
 
+    if mention_line:
+        lines.insert(1, mention_line)
     lines.extend(["", f"【中文】{zh}", "", f"【Indonesia】{idn}"])
     return "\n".join(lines)
 
@@ -426,7 +437,8 @@ def main() -> int:
     finance_matches = matched_finance_reminders(today, build_closure_blocks(all_holidays))
 
     messages = [build_message(today, day_diff, holiday) for day_diff, holiday in matches]
-    messages += [build_finance_message(stage, block) for stage, block in finance_matches]
+    mention_ids = parse_mention_ids(os.getenv("FINANCE_AT_USER_IDS", ""))
+    messages += [build_finance_message(stage, block, mention_ids) for stage, block in finance_matches]
 
     webhook_url = os.getenv("FEISHU_WEBHOOK_URL", "").strip()
     secret = os.getenv("FEISHU_SECRET", "").strip() or None
