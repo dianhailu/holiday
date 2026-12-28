@@ -1,0 +1,110 @@
+{
+  "year": 2027,
+  "source": "Argentina Ley 27.399 y Decreto 614/2025. Turismo y días religiosos específicos no incluidos.",
+  "holidays": [
+    {
+      "date": "2027-01-01",
+      "name_es": "Año Nuevo",
+      "name_zh": "元旦",
+      "type": "national"
+    },
+    {
+      "date": "2027-02-08",
+      "name_es": "Lunes de Carnaval",
+      "name_zh": "狂欢节（周一）",
+      "type": "national"
+    },
+    {
+      "date": "2027-02-09",
+      "name_es": "Martes de Carnaval",
+      "name_zh": "狂欢节（周二）",
+      "type": "national"
+    },
+    {
+      "date": "2027-03-24",
+      "name_es": "Día Nacional de la Memoria por la Verdad y la Justicia",
+      "name_zh": "国家真相与正义纪念日",
+      "type": "national"
+    },
+    {
+      "date": "2027-03-25",
+      "name_es": "Jueves Santo",
+      "name_zh": "圣周四",
+      "type": "non_working"
+    },
+    {
+      "date": "2027-03-26",
+      "name_es": "Viernes Santo",
+      "name_zh": "耶稣受难日（圣周五）",
+      "type": "national"
+    },
+    {
+      "date": "2027-04-02",
+      "name_es": "Día del Veterano y de los Caídos en la Guerra de Malvinas",
+      "name_zh": "马岛战争参战者与阵亡者纪念日",
+      "type": "national"
+    },
+    {
+      "date": "2027-05-01",
+      "name_es": "Día del Trabajo",
+      "name_zh": "劳动节",
+      "type": "national"
+    },
+    {
+      "date": "2027-05-25",
+      "name_es": "Día de la Revolución de Mayo",
+      "name_zh": "五月革命纪念日",
+      "type": "national"
+    },
+    {
+      "date": "2027-06-20",
+      "name_es": "Paso a la inmortalidad del General Don Manuel Belgrano",
+      "name_zh": "贝尔格拉诺将军纪念日（国旗日）",
+      "type": "national"
+    },
+    {
+      "date": "2027-06-21",
+      "name_es": "Paso a la inmortalidad del General Don Martín Miguel de Güemes",
+      "name_zh": "古埃梅斯将军纪念日",
+      "type": "national"
+    },
+    {
+      "date": "2027-07-09",
+      "name_es": "Día de la Independencia",
+      "name_zh": "独立日",
+      "type": "national"
+    },
+    {
+      "date": "2027-08-16",
+      "name_es": "Paso a la inmortalidad del General Don José de San Martín",
+      "name_zh": "圣马丁将军纪念日",
+      "type": "national"
+    },
+    {
+      "date": "2027-10-11",
+      "name_es": "Día del Respeto a la Diversidad Cultural",
+      "name_zh": "文化多样性尊重日",
+      "type": "national"
+    },
+    {
+      "date": "2027-11-20",
+      "name_es": "Día de la Soberanía Nacional",
+      "name_zh": "国家主权日",
+      "type": "national",
+      "note_zh": "该假期目前为周六，是否移至 11-19（周五）或 11-22（周一）待官方公布。",
+      "note_es": "Este feriado cae actualmente en sábado; está pendiente la confirmación oficial de un posible traslado al viernes 19/11 o al lunes 22/11."
+    },
+    {
+      "date": "2027-12-08",
+      "name_es": "Día de la Inmaculada Concepción de María",
+      "name_zh": "圣母无染原罪始胎（圣母节）",
+      "type": "national"
+    },
+    {
+      "date": "2027-12-25",
+      "name_es": "Navidad",
+      "name_zh": "圣诞节",
+      "type": "national"
+    }
+  ]
+}

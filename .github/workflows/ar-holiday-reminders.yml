@@ -1,0 +1,46 @@
+name: Argentina holiday Feishu reminders
+
+on:
+  # Triggered daily by the Indonesia workflow, which cron-job.org starts at
+  # 08:00 Asia/Jakarta. Can also be run manually on its own.
+  workflow_call:
+    inputs:
+      today:
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        required: false
+        type: string
+        default: "false"
+  workflow_dispatch:
+    inputs:
+      today:
+        description: "Optional YYYY-MM-DD override (Jakarta date) for testing"
+        required: false
+        type: string
+      dry_run:
+        description: "Print only, do not post to Feishu"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run holiday notifier
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          TODAY_OVERRIDE: ${{ inputs.today }}
+        run: python3 scripts/ar_holiday_feishu.py
