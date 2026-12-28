@@ -27,13 +27,15 @@ STATUS_PATH = REPO_ROOT / "data" / "healthcheck-status.json"
 WATCH_PATHS = {
     ".github/workflows/id-holiday-reminders.yml",
     ".github/workflows/th-holiday-reminders.yml",
+    ".github/workflows/ar-holiday-reminders.yml",
     ".github/workflows/holiday-healthcheck.yml",
 }
 
 # Reminder workflows that cron-job.org should trigger every morning.
 REMINDER_PATHS = {
-    ".github/workflows/id-holiday-reminders.yml",
-    ".github/workflows/th-holiday-reminders.yml",
+    ".github/workflows/id-holiday-reminders.yml": "Indonesia",
+    ".github/workflows/th-holiday-reminders.yml": "Thailand",
+    ".github/workflows/ar-holiday-reminders.yml": "Argentina",
 }
 
 # Fine-grained PAT used by cron-job.org Authorization header.
@@ -140,7 +142,7 @@ def main() -> int:
         if wf.get("state") != "active" or wf["name"] in fixed:
             continue
 
-        label = "Indonesia" if "id-holiday" in wf["path"] else "Thailand"
+        label = REMINDER_PATHS[wf["path"]]
         runs = github_request(
             "GET",
             f"{api}/actions/workflows/{wf['id']}/runs?per_page=10",
@@ -194,13 +196,13 @@ def main() -> int:
         if pat_days_left < 0:
             problems.append(
                 f"cron-job.org 使用的 GitHub PAT 已过期（{pat_expires.isoformat()}）；"
-                "请更换 token 并更新两个 cron 任务的 Authorization 标头"
+                "请更换 token 并更新所有 cron 任务（印尼、泰国、阿根廷）的 Authorization 标头"
             )
         elif pat_days_left in PAT_ALERT_DAYS:
             problems.append(
                 f"请更换 cron-job.org 的 GitHub PAT（还剩 {pat_days_left} 天，"
                 f"到期日 {pat_expires.isoformat()}）；"
-                "在 GitHub 创建新 fine-grained token 后更新两个任务的 Authorization"
+                "在 GitHub 创建新 fine-grained token 后更新所有任务（印尼、泰国、阿根廷）的 Authorization"
             )
 
     status = {

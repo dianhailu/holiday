@@ -19,11 +19,6 @@ on:
         required: false
         type: boolean
         default: false
-      skip_argentina:
-        description: "Skip Argentina reminders (for example, when resending Indonesia only)"
-        required: false
-        type: boolean
-        default: false
 
 jobs:
   notify:
@@ -48,12 +43,3 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           TODAY_OVERRIDE: ${{ github.event.inputs.today }}
         run: python3 scripts/id_holiday_feishu.py
-
-  # Reuse the daily Indonesia trigger; runs independently of the Indonesia job.
-  argentina:
-    if: ${{ github.event.inputs.skip_argentina != 'true' }}
-    uses: ./.github/workflows/ar-holiday-reminders.yml
-    with:
-      today: ${{ github.event.inputs.today || '' }}
-      dry_run: ${{ github.event.inputs.dry_run || 'false' }}
-    secrets: inherit

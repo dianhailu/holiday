@@ -1,18 +1,8 @@
 name: Argentina holiday Feishu reminders
 
 on:
-  # Triggered daily by the Indonesia workflow, which cron-job.org starts at
-  # 08:00 Asia/Jakarta. Can also be run manually on its own.
-  workflow_call:
-    inputs:
-      today:
-        required: false
-        type: string
-        default: ""
-      dry_run:
-        required: false
-        type: string
-        default: "false"
+  # GitHub schedule is often hours late. Morning send is triggered by its own
+  # cron-job.org job via workflow_dispatch at 08:00 Asia/Jakarta.
   workflow_dispatch:
     inputs:
       today:
@@ -43,4 +33,4 @@ jobs:
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           TODAY_OVERRIDE: ${{ inputs.today }}
-        run: python3 scripts/ar_holiday_feishu.py
+        run: python3 argentina/ar_holiday_feishu.py

@@ -27,8 +27,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 TZ = timezone(timedelta(hours=7))
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = REPO_ROOT / "data"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 WEEKDAY_ZH = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 WEEKDAY_ES = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
