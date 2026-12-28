@@ -207,12 +207,25 @@ def build_finance_message(stage: str, block: ClosureBlock, mention_ids: list[str
         joint_line = "；".join(
             f"{'、'.join(dates)}（{zh} / {idn}）" for (zh, idn), dates in names.items()
         )
+        types = {h.type for h in block.holidays}
+        if "joint_leave" in types and "national" in types:
+            zh_intro = "这段时间包含全国法定假期和共同假期，期间印尼政府机构和银行放假，"
+            id_intro = (
+                "Periode ini mencakup hari libur nasional dan cuti bersama; "
+                "kantor pemerintah dan bank tutup; "
+            )
+        elif "joint_leave" in types:
+            zh_intro = "共同假期期间印尼政府机构和银行放假，"
+            id_intro = "Selama cuti bersama, kantor pemerintah dan bank libur; "
+        else:
+            zh_intro = "全国法定假期期间，印尼企业和政府机构放假，"
+            id_intro = "Selama hari libur nasional, perusahaan dan kantor pemerintah di Indonesia libur; "
         zh = (
-            "假期期间印尼政府机构和银行放假，银行柜台和部分跨行转账可能暂停或延迟到账。"
+            f"{zh_intro}银行柜台和部分跨行转账可能暂停或延迟到账。"
             "请财务提前安排资金调拨、放款备付金和大额转账，并和支付通道确认假期期间的处理安排。"
         )
         idn = (
-            "Selama libur, kantor pemerintah dan bank tutup; layanan bank dan sebagian "
+            f"{id_intro}layanan bank dan sebagian "
             "transfer antarbank dapat berhenti atau tertunda. Mohon tim keuangan siapkan transfer "
             "dana, saldo pencairan, dan transfer besar lebih awal, serta konfirmasi jadwal libur "
             "dengan payment channel."
