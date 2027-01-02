@@ -1,5 +1,5 @@
 {
-  "checked_at": "2027-01-01T15:22:34.857119+07:00",
+  "checked_at": "2027-01-02T14:45:39.342053+07:00",
   "repository": "dianhailu/holiday",
   "ok": [
     "Argentina holiday Feishu reminders",
@@ -10,5 +10,5 @@
   "fixed": [],
   "problems": [],
   "cron_github_pat_expires": "2027-12-04",
-  "cron_github_pat_days_left": 337
+  "cron_github_pat_days_left": 336
 }
